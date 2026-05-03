@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - {{ session_id }}</title>
+    <style>
+        :root {
+            --bg: #0a0e1a;
+            --card-bg: #141824;
+            --accent: #00d4ff;
+            --text: #e8ecf4;
+            --text-dim: #8892a8;
+            --border: rgba(0, 212, 255, 0.15);
+            --red: #ff1744;
+            --amber: #ff9100;
+            --green: #00e676;
+            --blue: #448aff;
+            --purple: #b388ff;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 30px;
+        }
+        h1 {
+            color: var(--accent);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin: 0;
+        }
+        .subtitle {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-top: 5px;
+        }
+        .segment {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        .segment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 15px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .badge-observation { background: rgba(68, 138, 255, 0.15); color: var(--blue); }
+        .badge-measurement { background: rgba(0, 230, 118, 0.15); color: var(--green); }
+        .badge-anomaly { background: rgba(255, 171, 0, 0.15); color: var(--amber); }
+        .badge-safety_alert { background: rgba(255, 23, 68, 0.15); color: var(--red); }
+        .badge-conclusion { background: rgba(179, 136, 255, 0.15); color: var(--purple); }
+        
+        .timestamp {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .transcript {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 3px solid var(--accent);
+        }
+        .flags {
+            margin-top: 15px;
+        }
+        .flag {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+            border-left: 4px solid transparent;
+        }
+        .flag-CRITICAL { background: rgba(255, 23, 68, 0.1); color: var(--red); border-left-color: var(--red); }
+        .flag-WARNING { background: rgba(255, 145, 0, 0.1); color: var(--amber); border-left-color: var(--amber); }
+        .flag-INFO { background: rgba(68, 138, 255, 0.1); color: var(--blue); border-left-color: var(--blue); }
+        
+        .entities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+            font-size: 0.8rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .entity-group b { color: var(--text-dim); }
+        
+        footer {
+            text-align: center;
+            margin-top: 80px;
+            color: var(--text-dim);
+            font-size: 0.7rem;
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>{{ title }}</h1>
+            <div class="subtitle">Session ID: {{ session_id }} | Generated: {{ generated_at }}</div>
+        </header>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ stats.total_segments }}</div>
+                <div class="stat-label">Segments</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ stats.anomaly_count }}</div>
+                <div class="stat-label">Anomalies</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ stats.critical_flags }}</div>
+                <div class="stat-label">Critical</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ "%.1f"|format(stats.avg_confidence * 100) }}%</div>
+                <div class="stat-label">Avg Confidence</div>
+            </div>
+        </section>
+
+        <section class="segments">
+            {% for seg in segments %}
+            <div class="segment">
+                <div class="segment-header">
+                    <div>
+                        <span class="badge badge-{{ seg.category }}">{{ seg.category }}</span>
+                        <span style="margin-left: 10px; font-size: 0.8rem; color: var(--green);">{{ "%.1f"|format(seg.confidence_score * 100) }}% Conf.</span>
+                    </div>
+                    <div class="timestamp">{{ seg.timestamp[:19] }} | {{ seg.speaker_id }}</div>
+                </div>
+                
+                <div class="summary" style="font-weight: 600; color: var(--accent); margin-bottom: 10px;">
+                    {{ seg.summary }}
+                </div>
+
+                <div class="transcript">{{ seg.corrected_transcript }}</div>
+
+                {% if seg.flags %}
+                <div class="flags">
+                    {% for flag in seg.flags %}
+                    <div class="flag flag-{{ flag.level }}">
+                        <b>{{ flag.level }}:</b> {{ flag.message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="entities">
+                    {% if seg.entities.values %}
+                    <div class="entity-group">
+                        <b>VALUES:</b> {{ seg.entities.values | join(', ') }}
+                    </div>
+                    {% endif %}
+                    {% if seg.entities.units %}
+                    <div class="entity-group">
+                        <b>UNITS:</b> {{ seg.entities.units | join(', ') }}
+                    </div>
+                    {% endif %}
+                    {% if seg.entities.components %}
+                    <div class="entity-group">
+                        <b>COMPONENTS:</b> {{ seg.entities.components | join(', ') }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </section>
+
+        <footer>
+            ARIA — ADVANCED RESEARCH INTELLIGENCE ASSISTANT | PRODUCTION GRADE STT PIPELINE
+        </footer>
+    </div>
+</body>
+</html>

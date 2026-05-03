@@ -1,0 +1,79 @@
+════════════════════════════════════════════════════════════════════════════════
+    ARIA — ADVANCED RESEARCH INTELLIGENCE ASSISTANT
+    Project Details & Operational Guide
+════════════════════════════════════════════════════════════════════════════════
+
+1. PROJECT PURPOSE
+──────────────────
+ARIA is a specialized, production-grade speech-to-text (STT) analysis pipeline
+designed for high-stakes aerospace and antigravity propulsion research. 
+
+The primary goals are:
+- OFFLINE SECURITY: Ensure all data processing happens locally. No external 
+  API calls, no data leaks, and no reliance on internet connectivity.
+- NOISE RESILIENCE: Handle "messy" lab environment transcripts by normalizing 
+  filler words and noise.
+- DOMAIN INTELLIGENCE: Automatically recognize aerospace components, units, 
+  and acronyms.
+- ANOMALY DETECTION: Real-time flagging of safety risks, contradictory readings, 
+  and significant deviations from established session baselines.
+- DATA ARCHIVAL: Provide structured session reports in JSON, CSV, and HTML 
+  formats for documentation and audit trails.
+
+2. SYSTEM ARCHITECTURE
+───────────────────────
+The project is built using a modular Python architecture:
+- config/: Centralized settings (settings.py) and domain-specific vocabulary 
+  (domain_vocab.py).
+- core/: The "brains" of the system. Includes Whisper STT, spaCy NLP analysis, 
+  anomaly detection, and report building.
+- ui/: Streamlit-based interface. Theme-controlled dark mode with dedicated 
+  modules for each tab and component.
+- utils/: Helper modules for text cleaning, schema validation, and session 
+  state management.
+
+3. HOW TO WORK ON THIS PROJECT
+───────────────────────────────
+
+A. SETUP & INSTALLATION:
+   1. Use the provided virtual environment:
+      source .venv/bin/activate
+   2. Install dependencies:
+      pip install -r requirements.txt
+   3. Download the NLP model:
+      python -m spacy download en_core_web_sm
+
+B. RUNNING THE APPLICATION:
+   Start the application using Streamlit:
+   streamlit run app.py
+
+C. CUSTOMIZING THE DOMAIN:
+   To add new components, acronyms, or safety keywords, edit:
+   - aria_app/config/domain_vocab.py
+   The system will automatically use these new terms for extraction and 
+   anomaly detection.
+
+D. TUNING ANALYTICS:
+   To adjust confidence thresholds or anomaly sensitivity (e.g., ±20% deviation), 
+   edit:
+   - aria_app/config/settings.py
+
+E. ADDING NEW ANALYSIS RULES:
+   Open aria_app/core/anomaly_detector.py and add new rule functions. Follow the 
+   existing pattern of returning a list of flag dictionaries.
+
+F. MODIFYING THE UI:
+   - Styling: Edit aria_app/ui/theme.py (CSS injection).
+   - Layout: Add or modify modules in aria_app/ui/ and import them into app.py.
+
+4. USER WORKFLOW
+─────────────────
+1. TRANSCRIBE TAB: For real-time analysis of manual STT input or pasting logs.
+2. AUDIO TAB: Upload .wav/.mp3 files for local Whisper transcription.
+3. QUERY TAB: Search session history using natural language (semantic search).
+4. REPORTS TAB: View aggregate stats and download session reports in 
+   JSON, CSV, or HTML.
+
+════════════════════════════════════════════════════════════════════════════════
+© 2026 ARIA Intelligence Suite | Advanced Agentic Coding Project
+════════════════════════════════════════════════════════════════════════════════
